@@ -2,93 +2,75 @@
 Placeholder for quick prompts
 
 
-Update the Party Data Flow diagram (party-data-current-state.drawio) with the following changes:
+Fix the remaining layout issues in the Party Data Flow diagram (party-data-current-state.drawio):
 
-## 1. LAYOUT & ALIGNMENT - CRITICAL
+## 1. ARROWS - STILL NOT STRAIGHT (CRITICAL)
 
-Make ALL horizontal arrows perfectly straight (parallel to eye level). No angled/diagonal arrows.
-- Align all layer boxes (Raw, Validated, TTS, Integrated, Access) to the same vertical center line
-- Align Source Systems boxes so their output arrows connect horizontally straight to Raw Layer
-- Align Consumer Views boxes so arrows from Access Layer connect horizontally straight
-- Align TRS box so the Parquet → S3 → SQS arrows are perfectly horizontal
-- If boxes need to move vertically to achieve straight arrows, move the boxes, not the arrows
-- The flow should look like a clean horizontal pipeline, not a zigzag
+Several arrows are still angled/diagonal. Make these perfectly horizontal:
 
-## 2. TRS / KOR BOX - RESTRUCTURE
+### Source Systems → Raw Layer:
+- Fenergo → src_fenergo_raw: Currently angled DOWN. Make horizontal.
+- Central Customer (CC) → src_ccm_data_raw: Currently angled DOWN. Make horizontal.
+- Credit Workstation (CRWS) → src_crws_raw: Currently angled DOWN. Make horizontal.
 
-### Replace current TRS/KOR box with TWO separate elements:
+To fix: Move the Source Systems boxes vertically so each one aligns horizontally with its corresponding Raw Layer target. Stack them vertically on the left if needed, but each arrow must be perfectly horizontal.
 
-**Box 1: TRS Service**
-- Label: "TR SERVICE / TRS"
-- Remove all the KOR, ASIC Regulatory Reporting, TR-RepoForms, MAS, EMIR content from inside this box
-- Inside the box, show only:
-  - A small S3 bucket icon
-  - Text: "Ingests Party Views"
-  - Text: "Parquet → S3"
-- Keep the "In Progress" status indicator
+### Raw Layer → Validated Layer:
+- These arrows appear to curve or angle. Make them straight horizontal lines.
 
-**Box 2: KOR (new, lighter/faded box)**
-- Add a NEW separate box to the right of TRS
-- Label: "KOR"
-- Subtitle: "(ASIC Regulatory Reporting)"
-- Style: lighter/faded appearance to show it's downstream and outside our scope
-- Inside can briefly list: TR-RepoForms, MAS, EMIR
-- Draw a simple arrow from TRS → KOR with label "TRS sends to KOR"
+### Validated Layer → Integrated Layer:
+- The arrow from src_crws_validated curves up to Party Model. Make it horizontal (may need to reposition the CRWS validated box).
 
-This shows that our responsibility ends at pushing to the TRS S3 bucket, and TRS handles onward delivery to KOR.
+### Integrated Layer → Access Layer:
+- The "dbt Refresh Views" arrow appears okay but verify it's perfectly horizontal.
 
-## 3. CONTENT CLARIFICATIONS
+### Access Layer → TRS:
+- Party Customer Static → TRS: Make horizontal
+- Party Hierarchy → TRS: Make horizontal
+- If the two consumer view boxes are at different vertical positions, either:
+  - Align them vertically and have ONE arrow to TRS, OR
+  - Keep them stacked but make BOTH arrows horizontal (TRS box may need to be taller)
 
-### v1/v2 Party Model clarification
-Add a small inset note box below or beside the Party Model (Integrated Layer) box that says:
-"v1 (Current): Fenergo source only
-v2 (Planned): + Central Customer + CRWS"
+## 2. BOX ALIGNMENT
 
-### CRWS status update
-- In the Integrated Layer / Party Model section, add a note or visual indicator showing CRWS data is "Not yet loaded" 
-- Consider greying out or using a dotted line for the CRWS → Party Model connection to show it's not yet active
-- Add text: "CRWS integration pending" near that connection
+Align these boxes to enable straight horizontal arrows:
 
-## 4. VISUAL IMPROVEMENTS
+- Stack the three Source Systems boxes (Fenergo, CC, CRWS) vertically on the left
+- Align each source box's vertical center with its corresponding Raw Layer table
+- The Raw Layer tables may also need to be stacked/aligned vertically to match
 
-### DEV tag readability
-- Add a white or light background box behind the green "DEV" labels to improve contrast
-- Alternatively, use a darker green color for the DEV text
+Think of it as THREE horizontal swim lanes:
+- Lane 1: Fenergo → src_fenergo_raw → src_fenergo_validated → Party Model
+- Lane 2: Central Customer → src_ccm_data_raw → src_ccm_data_validated → Party Model
+- Lane 3: CRWS → src_crws_raw → src_crws_validated → Party Model
 
-### "6 Data Gaps" warning
-- Make the warning triangle and text slightly larger (increase by ~20%)
-- Add a footnote reference number (e.g., "See Blocker #3") that links to the Current Blockers section
+Each lane should be a straight horizontal line until it merges into the Party Model.
 
-### dbt Jobs callout
-- Anchor the "dbt Jobs" label more clearly between Integrated Layer and Access Layer
-- Draw a small bracket or connector showing it's the transformation mechanism at that boundary
+## 3. TTS LAYER POSITION
 
-## 5. BLOCKER VISUAL LINKING
+The TTS Layer is now below the main flow (good), but:
+- Make sure any arrows connecting it to the main flow are clearly vertical (going down) or use a dotted line to show it's a reference/snapshot rather than the main data path
+- If no arrows connect to it, that's fine — just keep it positioned as context
 
-Add reference numbers to the blockers at the bottom and link them visually to the relevant parts of the diagram:
+## 4. FENERGO SNAPSHOTS BOX
 
-- Blocker #4 (Interface contract in progress - Durga + Vikram + Pat): Add status "IN PROGRESS" after it
-- Blocker #5 (S3/SQS delivery integration needs setup & testing): 
-  - Add a dotted line or reference marker from this blocker to the "Parquet → S3" arrow going to TRS
-  - Or add a small circled "5" near that arrow that references this blocker
+There's a "Fenergo snapshots" box floating near CRWS validated area.
+- Is this supposed to connect to TTS Layer? If yes, draw a clear arrow.
+- If it's just a label, make sure it's positioned clearly and not overlapping other elements.
 
-## 6. TTS LAYER POSITIONING
+## 5. KOR BOX
 
-The TTS Layer box sits awkwardly between Validated and Integrated. Either:
-- Option A: Move it slightly below the main horizontal flow (since it's a parallel concern for point-in-time snapshots, not the main transformation path)
-- Option B: If it IS in the main flow, ensure arrows in and out are perfectly horizontal and aligned with other layers
+The KOR box (ASIC Regulatory Reporting) shows "(Downstream - outside our scope)" which is good.
+- Make sure the "TRS sends to KOR" arrow is horizontal
+- The KOR box styling looks lighter which is correct
 
-## 7. VERSION UPDATE
+## 6. MINOR CLEANUP
 
-Update the version number in the bottom right from "Version 1.3" to "Version 1.4" and update the date to today's date.
+- The "6 DATA GAPS" box: check if the warning triangle icon is visible and the font is slightly larger than before
+- Verify version number updated to 1.4 and today's date
 
 ---
 
-Priority order if changes conflict: 
-1. Straight horizontal arrows (most important)
-2. Box alignment to support straight arrows
-3. TRS/KOR separation (S3 bucket icon in TRS, KOR as faded downstream box)
-4. v1/v2 clarification note
-5. CRWS "not yet loaded" indicator
-6. Blocker visual linking
-7. Other visual improvements
+PRIORITY: The three Source Systems → Raw Layer arrows being horizontal is the most important fix. This may require significant vertical repositioning of the source boxes.
+
+The goal is: if I draw a horizontal line from any source system box, it should pass straight through to its raw layer target without going up or down.
